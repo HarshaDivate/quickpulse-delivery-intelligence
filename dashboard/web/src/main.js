@@ -62,7 +62,7 @@ const periodDays = () => state.period === '30d' ? 30 : state.period === '7d' ? 7
 const selectedOrders = () => DATA.orders.filter(o => o.day >= 90-periodDays() && (state.zone === 'All zones' || o.zone === state.zone));
 const delivered = (rows) => rows.filter(o => o.status === 'Delivered');
 const average = (arr, fn) => arr.length ? arr.reduce((s,x)=>s+fn(x),0)/arr.length : 0;
-const quantile = (arr, q) => {
+const median = (arr) => { const a=arr.map(x=>x.duration).sort((x,y)=>x-y); return a.length ? (a.length%2 ? a[(a.length-1)/2] : (a[a.length/2-1]+a[a.length/2])/2) : 0; };\nconst quantile = (arr, q) => {
   if (!arr.length) return 0;
   const a = arr.map(x=>x.duration).sort((x,y)=>x-y);
   return a[Math.min(a.length-1, Math.floor((a.length-1)*q))];
@@ -109,7 +109,7 @@ function pageContent(rows) {
   const commonHeader=`<div class="page-heading"><div><div class="eyebrow">OPERATIONS INTELLIGENCE / ${state.page.toUpperCase()}</div><h1>${({overview:'Delivery, at a glance.',delivery:'Find the minutes.',inventory:'Availability is a promise.',funnel:'From intent to order.'})[state.page]}</h1><p>Quick-commerce network simulation · Bengaluru · ${dateRange}</p></div><div class="live-chip"><span></span> SIMULATION MODE</div></div>`;
   if(state.page==='delivery') return commonHeader+`
     <section class="metric-grid three">
-      ${metric('Median delivery',average(d,o=>o.duration).toFixed(1)+' min','Across delivered orders','↗')}
+      ${metric('Median delivery',median(d).toFixed(1)+' min','Across delivered orders','↗')}
       ${metric('P90 delivery',p90.toFixed(1)+' min','90th percentile','↗')}
       ${metric('On-time rate',pct(rate),'Delivered within promise',rate>=80?'↑':'↓')}
     </section>
