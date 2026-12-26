@@ -30,7 +30,7 @@ Synthetic data generator (Python / NumPy / pandas)
        Analytical SQL / KPI layer
                  |
                  v
-          Power BI dashboard
+          interactive web dashboard
 ```
 
 ## Quick start
@@ -68,14 +68,14 @@ Example import commands (run from repository root in psql):
 \copy inventory_daily FROM 'data/raw/inventory_daily.csv' CSV HEADER;
 ```
 
-## Planned dashboard
+## Interactive dashboard
 
 - **Executive overview:** delivered orders, on-time rate, median/P90 delivery time, cancellation rate and trend.
 - **Delivery performance:** SLA by zone/store, peak comparison and stage-time decomposition.
 - **Fulfilment & inventory:** cancellation, item unavailability and stockout concentration.
 - **Session outcomes:** outcome mix by channel/device with explicit non-attribution caveat.
 
-The Power BI report file and screenshots will be added after the data model and visuals are validated.
+The interactive Vite dashboard lives in `dashboard/web`. It includes period and zone filters, operational KPI views, session outcome analysis and filtered CSV export. See [dashboard setup and data boundaries](dashboard/web/README.md). A separate Power BI build specification and DAX measures are retained under `dashboard/` for desktop recreation.
 
 ## Engineering practices
 
@@ -97,7 +97,7 @@ sql/                 PostgreSQL schema and analytical queries
 docs/                Data dictionary and KPI methodology
 .github/workflows/   Automated pipeline validation
 data/raw/            Generated locally (not committed)
-dashboard/           Power BI deliverables (in progress)
+dashboard/           Web dashboard, DAX measures and Power BI specification
 ```
 
 MIT License.
