@@ -16,3 +16,12 @@ jobs:
       - run: python -m src.validate_data --input data/raw
       - run: python -m src.transform_data --input data/raw --output data/processed
       - run: python -m unittest discover -s tests -v
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build web dashboard
+        working-directory: dashboard/web
+        run: |
+          npm install
+          npm run build
