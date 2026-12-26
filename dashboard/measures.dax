@@ -1,0 +1,61 @@
+-- QUICKPULSE DAX measures
+-- Add Actual Delivery Minutes as a calculated column first (see POWER_BI_BUILD.md).
+
+Total Orders =
+DISTINCTCOUNT ( orders[order_id] )
+
+Delivered Orders =
+CALCULATE ( [Total Orders], orders[order_status] = "delivered" )
+
+Cancelled Orders =
+CALCULATE ( [Total Orders], orders[order_status] = "cancelled" )
+
+Cancellation Rate =
+DIVIDE ( [Cancelled Orders], [Total Orders] )
+
+On-Time Deliveries =
+CALCULATE (
+    [Delivered Orders],
+    FILTER (
+        orders,
+        orders[order_status] = "delivered"
+            && orders[Actual Delivery Minutes] <= orders[promised_minutes]
+    )
+)
+
+On-Time Delivery Rate =
+DIVIDE ( [On-Time Deliveries], [Delivered Orders] )
+
+Average Delivery Minutes =
+AVERAGEX (
+    FILTER ( orders, orders[order_status] = "delivered" ),
+    orders[Actual Delivery Minutes]
+)
+
+P90 Delivery Minutes =
+PERCENTILEX.INC (
+    FILTER ( orders, orders[order_status] = "delivered" ),
+    orders[Actual Delivery Minutes],
+    0.90
+)
+
+Stockout Snapshot Rate =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( inventory_daily ), inventory_daily[stockout_flag] = TRUE() ),
+    COUNTROWS ( inventory_daily )
+)
+
+Unavailable Item Line Rate =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( order_items ), order_items[item_status] = "unavailable" ),
+    COUNTROWS ( order_items )
+)
+
+Session Count =
+DISTINCTCOUNT ( sessions[session_id] )
+
+Ordered Session Share =
+DIVIDE (
+    CALCULATE ( [Session Count], sessions[session_outcome] = "ordered" ),
+    [Session Count]
+)
